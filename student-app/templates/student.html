@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Perpustakaan Siswa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* --- Palet Warna & Pengaturan Dasar --- */
+        :root {
+            --bg-color: #FDFDFB; /* Krem sangat muda */
+            --text-color: #312E2B; /* Coklat tua/Arang */
+            --primary-color: #3A4F41; /* Sage Green Tua */
+            --accent-color: #C0A062; /* Emas yang lebih lembut */
+            --available-color: #4A6C55; /* Hijau untuk status 'tersedia' */
+            --borrowed-color: #8D6B6B; /* Merah kecoklatan untuk 'dipinjam' */
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Header & Form --- */
+        .header, .form-container {
+            text-align: center;
+            margin-bottom: 2em;
+            max-width: 900px;
+        }
+        
+        .header h1 {
+            font-family: 'Merriweather', serif;
+            color: var(--primary-color);
+            font-size: 2.5em;
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 0.2em;
+            display: inline-block;
+        }
+
+        .form-container {
+            background-color: #fff;
+            padding: 2em;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .form-container input[type="number"] {
+            font-size: 1em;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+            width: 250px;
+        }
+
+        .form-container button {
+            font-size: 1em;
+            font-weight: 500;
+            padding: 12px 25px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .form-container button:hover {
+            transform: scale(1.05);
+        }
+
+        /* --- DAFTAR BUKU INTERAKTIF --- */
+        .book-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 2em;
+            width: 100%;
+            max-width: 1200px;
+            padding: 1em;
+        }
+
+        .book-card {
+            perspective: 1000px; /* Penting untuk efek 3D */
+            height: 320px;
+        }
+
+        .book-content {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        .book-card:hover .book-content {
+            transform: rotateY(-180deg);
+        }
+
+        .book-cover, .book-details {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* Sembunyikan sisi belakang */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            border-radius: 5px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            color: white;
+        }
+
+        /* Tampilan Sampul Depan Buku */
+        .book-cover {
+            transform: rotateY(0deg);
+        }
+
+        .book-cover h3 {
+            font-family: 'Merriweather', serif;
+            font-size: 1.5em;
+            text-align: center;
+            margin: 0;
+        }
+
+        .book-cover p {
+            font-style: italic;
+            opacity: 0.8;
+        }
+        
+        .book-cover::after {
+            content: 'Hover untuk Detail';
+            position: absolute;
+            bottom: 15px;
+            font-size: 0.8em;
+            opacity: 0.6;
+        }
+
+        /* Tampilan Halaman Dalam Buku */
+        .book-details {
+            background-color: #fff;
+            color: var(--text-color);
+            transform: rotateY(180deg);
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+        
+        .book-details h4 {
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+            font-size: 1.2em;
+        }
+        
+        .book-details p {
+            margin: 5px 0;
+        }
+
+        /* --- Styling Berdasarkan Status --- */
+        .book-card.available .book-cover {
+            background: linear-gradient(135deg, var(--available-color), #3e5a46);
+        }
+
+        .book-card.borrowed .book-cover {
+            background: linear-gradient(135deg, var(--borrowed-color), #725858);
+            cursor: not-allowed;
+        }
+
+        .book-card.borrowed .book-content {
+            pointer-events: none; /* Menonaktifkan hover pada buku yang dipinjam */
+        }
+        
+        .status-badge {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+        }
+        
+        .available .status-badge {
+            background-color: var(--available-color);
+        }
+        
+        .borrowed .status-badge {
+            background-color: var(--borrowed-color);
+        }
+        
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>📚 Perpustakaan Digital Siswa</h1>
+        <p>Arahkan mouse ke buku untuk melihat detail dan ID buku.</p>
+    </header>
+
+    <div class="form-container">
+        <form action="/borrow" method="POST">
+            <label for="book_id"><strong>Pinjam Buku:</strong> Masukkan ID Buku yang Tersedia</label><br><br>
+            <input type="number" id="book_id" name="book_id" placeholder="Contoh: 1" required>
+            <button type="submit">Pinjam Sekarang</button>
+        </form>
+    </div>
+
+    <main class="book-gallery">
+        {{range .}}
+        <article class="book-card {{if eq .Status "available"}}available{{else}}borrowed{{end}}">
+            <div class="book-content">
+                <div class="book-cover">
+                    <h3>{{.Title}}</h3>
+                    <p>{{.Author}}</p>
+                </div>
+                <div class="book-details">
+                    <h4>Detail Buku</h4>
+                    <p><strong>ID:</strong> {{.ID}}</p>
+                    <p><strong>Judul:</strong> {{.Title}}</p>
+                    <p><strong>Penulis:</strong> {{.Author}}</p>
+                    <p><strong>Status:</strong> <span class="status-badge">{{.Status}}</span></p>
+                </div>
+            </div>
+        </article>
+        {{end}}
+    </main>
+
+</body>
+</html>

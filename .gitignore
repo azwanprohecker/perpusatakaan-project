@@ -1,0 +1,14 @@
+
+*.exe
+*.exe~
+main
+Dockerfile
+docker-compose.yaml
+
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
